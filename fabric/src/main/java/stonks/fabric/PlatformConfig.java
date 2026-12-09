@@ -28,8 +28,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import nahara.common.configurations.Config;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import stonks.fabric.menu.product.input.OfferCustomPriceInput;
@@ -60,8 +59,7 @@ public class PlatformConfig {
 
 			try {
 				var id = splits.get()[0];
-				var context = Commands.createValidationContext(server.reloadableRegistries().lookup());
-				var parsed = ItemArgument.item(context).parse(new StringReader(splits.get()[1]));
+				var parsed = new ItemParser(server.registryAccess()).parse(new StringReader(splits.get()[1]));
 				categoryIcons.put(id, parsed.item().value());
 			} catch (CommandSyntaxException e) {
 				StonksFabric.LOGGER.warn("PlatformConfig: Failed to parse {}", splits.get()[1]);

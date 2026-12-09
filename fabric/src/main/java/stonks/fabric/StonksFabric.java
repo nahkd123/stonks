@@ -40,7 +40,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import stonks.core.product.Product;
@@ -85,14 +84,14 @@ public class StonksFabric {
 		ServerTickEvents.END_SERVER_TICK.register(StonksFabric::onServerTick);
 
 		// Commands
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+		CommandRegistrationCallback.EVENT.register((dispatcher, _, _) -> {
 			dispatcher.register(StonksCommand.ROOT);
 			dispatcher.register(MarketCommand.ROOT);
 		});
 	}
 
 	private static void onServerStart(MinecraftServer server) {
-		StonksServiceProvider service = $ -> new StonksMemoryService();
+		StonksServiceProvider service = _ -> new StonksMemoryService();
 		var adapters = new ArrayList<StonksFabricAdapterProvider>();
 		var config = new PlatformConfig();
 

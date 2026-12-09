@@ -26,16 +26,18 @@ import static net.minecraft.commands.Commands.argument;
 
 import java.net.URI;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -44,7 +46,7 @@ import stonks.fabric.StonksFabric;
 
 public class StonksCommand {
 	public static final LiteralArgumentBuilder<CommandSourceStack> ROOT = literal("stonks")
-		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+		.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 		.then(subcommand$about())
 		.then(subcommand$give())
 		.then(subcommand$inspect())
@@ -104,16 +106,16 @@ public class StonksCommand {
 
 	public static LiteralArgumentBuilder<CommandSourceStack> subcommand$category() {
 		return literal("category")
-			.then(argument("id", StringArgumentType.string()).executes(ctx -> viewCategory(ctx)))
+			.then(argument("id", StringArgument.string()).executes(ctx -> viewCategory(ctx)))
 			.executes(ctx -> viewAllCategories(ctx));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> subcommand$give() {
 		return literal("give")
 			.then(argument("players", EntityArgument.players())
-				.then(argument("id", StringArgumentType.string())
-					.suggests((conComponent, builder) -> {
-						return StonksFabric.getPlatform(conComponent.getSource().getServer())
+				.then(argument("id", StringArgument.string())
+					.suggests(SuggestionProviders.serverOnly((server, _, builder) -> {
+						return StonksFabric.getPlatform(server)
 							.getStonksCache()
 							.getAllCategories()
 							.thenApply(list -> {
@@ -123,9 +125,9 @@ public class StonksCommand {
 									.forEach(product -> builder.suggest(product.getProductId()));
 								return builder.build();
 							});
-					})
-					.then(argument("amount", IntegerArgumentType.integer(0))
-						.executes(ctx -> giveProducts(ctx, IntegerArgumentType.getInteger(ctx, "amount"))))
+					}))
+					.then(argument("amount", IntegerArgument.integer(0))
+						.executes(ctx -> giveProducts(ctx, IntegerArgument.getInteger(ctx, "amount"))))
 					.executes(ctx -> giveProducts(ctx, 1))));
 	}
 
@@ -152,10 +154,10 @@ public class StonksCommand {
 
 	private static LiteralArgumentBuilder<CommandSourceStack> subcommand$parseCurrency() {
 		return literal("parseCurrency")
-			.then(argument("input", StringArgumentType.string())
+			.then(argument("input", StringArgument.string())
 				.executes(ctx -> {
 					var economy = StonksFabric.getPlatform(ctx.getSource().getServer()).getEconomySystem();
-					var input = StringArgumentType.getString(ctx, "input");
+					var input = StringArgument.getString(ctx, "input");
 					var parsed = economy.tryParse(input);
 
 					if (parsed.isPresent()) {
@@ -176,7 +178,7 @@ public class StonksCommand {
 
 	private static int giveProducts(CommandContext<CommandSourceStack> ctx, int amount) throws CommandSyntaxException {
 		var players = EntityArgument.getPlayers(ctx, "players");
-		var id = StringArgumentType.getString(ctx, "id");
+		var id = StringArgument.getString(ctx, "id");
 		var provider = StonksFabric.getPlatform(ctx.getSource().getServer());
 		var cache = provider.getStonksCache();
 		var adapter = provider.getStonksAdapter();
@@ -206,7 +208,7 @@ public class StonksCommand {
 	}
 
 	private static int viewCategory(CommandContext<CommandSourceStack> ctx) {
-		var id = StringArgumentType.getString(ctx, "id");
+		var id = StringArgument.getString(ctx, "id");
 		var cache = StonksFabric.getPlatform(ctx.getSource().getServer()).getStonksCache();
 		cache
 			.getCategoryById(id)

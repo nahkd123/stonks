@@ -26,10 +26,9 @@ import java.util.WeakHashMap;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.item.ItemArgument;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
@@ -41,10 +40,10 @@ import stonks.fabric.provider.StonksProvidersRegistry;
 public class ItemsAdapter implements StonksFabricAdapter {
 	private static final String PREFIX = "item ";
 	private WeakHashMap<Product, ItemStack> conversionCache = new WeakHashMap<>();
-	private CommandBuildContext registry;
+	private Provider registries;
 
-	public ItemsAdapter(MinecraftServer server) {
-		registry = Commands.createValidationContext(server.registryAccess());
+	public ItemsAdapter(HolderGetter.Provider registries) {
+		this.registries = registries;
 	}
 
 	protected ItemStack convert(Product product) {
@@ -60,7 +59,7 @@ public class ItemsAdapter implements StonksFabricAdapter {
 			str = str.substring(PREFIX.length());
 
 			try {
-				var parsed = ItemArgument.item(registry).parse(new StringReader(str));
+				var parsed = new ItemParser(registries).parse(new StringReader(str));
 				stack = parsed.createItemStack(1);
 				conversionCache.put(product, stack);
 				return stack;
@@ -136,6 +135,7 @@ public class ItemsAdapter implements StonksFabricAdapter {
 	}
 
 	public static void register() {
-		StonksProvidersRegistry.registerAdapter(ItemsAdapter.class, (server, config) -> new ItemsAdapter(server));
+		StonksProvidersRegistry.registerAdapter(ItemsAdapter.class,
+			(server, _) -> new ItemsAdapter(server.registryAccess()));
 	}
 }

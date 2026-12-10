@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'eclipse'
-    id 'com.diffplug.spotless' version '6.20.0'
+    // id 'com.diffplug.spotless' version '8.12.0'
     id 'maven-publish'
 }
 
@@ -10,7 +10,7 @@ println "Stonks2 - Version ${rootProject.stonks_version}"
 subprojects {
     apply plugin: 'java-library'
     apply plugin: 'eclipse'
-    apply plugin: 'com.diffplug.spotless'
+    // apply plugin: 'com.diffplug.spotless'
     apply plugin: 'maven-publish'
 
     eclipse {
@@ -47,12 +47,12 @@ subprojects {
         }
     }
 
-    spotless {
-        java {
-            eclipse().configFile("${rootProject.projectDir}/stonks2-eclipse-formatter.xml")
-            licenseHeaderFile("${rootProject.projectDir}/HEADER").updateYearWithLatest(true)
-        }
-    }
+    // spotless {
+    //     java {
+    //         eclipse().configFile("${rootProject.projectDir}/stonks2-eclipse-formatter.xml")
+    //         licenseHeaderFile("${rootProject.projectDir}/HEADER").updateYearWithLatest(true)
+    //     }
+    // }
 
     publishing {
         publications {
